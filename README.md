@@ -28,3 +28,17 @@ python3 build.py --serve
 `posts/` に新しい `.md` を作り、先頭に `title` / `date` / `description` / `tags` を書きます。`draft: true` で下書きになります。
 
 必要なもの: Python 3 と `markdown` パッケージ（なければ `pip install markdown`）。
+
+## 公開
+
+https://tkuramoto9804-cloud.github.io/ で公開しています（GitHub Pages）。
+
+`main` に push すると、GitHub Actions（`.github/workflows/deploy.yml`）が `build.py` を実行して公開し直します。数十秒〜1分ほどで反映されます。
+
+```bash
+git add -A
+git commit -m "記事を追加"
+git push
+```
+
+リポジトリは公開なので、`posts/` の下書き（`draft: true`）も GitHub 上では誰でも読めます。人に見せたくない書きかけは push しないでください。
