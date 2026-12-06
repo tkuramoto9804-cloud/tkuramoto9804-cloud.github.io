@@ -8,7 +8,9 @@
 python3 build.py --serve
 ```
 
-ブラウザで http://localhost:8000 を開きます。内容を書き換えたら、もう一度実行してください（`python3 build.py` だけなら生成のみ）。
+ブラウザで http://localhost:8000 を開きます。表示している間は `content/`・`posts/`・`templates/`・`static/` と `build.py` の保存を見張っていて、変更があれば自動でビルドし直すので、ブラウザを再読み込みするだけで反映されます。`build.py` を変えたときは、設定を読み直すためにスクリプトごと起動し直します。
+
+`python3 build.py` だけなら、生成して終わります。
 
 ## フォルダ構成
 

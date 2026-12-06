@@ -4,8 +4,9 @@
 content/ と posts/ の Markdown を HTML に変換して site/ に書き出す。
 
   python3 build.py           # site/ を生成
-  python3 build.py --serve   # 生成して http://localhost:8000 で表示
+  python3 build.py --serve   # 生成して http://localhost:8000 で表示（保存すると自動で再生成）
 """
+import hashlib
 import html
 import re
 import shutil
@@ -22,7 +23,7 @@ MD_EXTENSIONS = ["extra", "sane_lists", "toc"]
 
 # サイト全体の設定（ここを書き換える）
 SITE = {
-    "name": "あなたの名前",
+    "name": "ホーム",
     "description": "研究・学習・日々の記録",
     "lang": "ja",
 }
@@ -56,6 +57,8 @@ def render(page: str, *, title: str, body: str, root: str, description: str = ""
         nav_home="aria-current=\"page\"" if page == "home" else "",
         nav_blog="aria-current=\"page\"" if page == "blog" else "",
         year=date.today().year,
+        # CSS の中身が変わると URL も変わり、ブラウザが古い CSS を使い続けない
+        css_version=hashlib.md5((ROOT / "static" / "style.css").read_bytes()).hexdigest()[:8],
     )
 
 
@@ -132,11 +135,55 @@ def build():
     print(f"built {len(posts)} post(s) → {OUT}")
 
 
+WATCHED = ["content", "posts", "templates", "static"]
+
+
+def snapshot():
+    """見張るファイルとその更新時刻の一覧。"""
+    files = {ROOT / "build.py"}
+    for d in WATCHED:
+        files.update(p for p in (ROOT / d).rglob("*") if p.is_file())
+    return {p: p.stat().st_mtime for p in files if p.exists()}
+
+
+def watch():
+    """ファイルの保存を見張り、変わったらビルドし直す。"""
+    import os
+    import time
+    before = snapshot()
+    while True:
+        time.sleep(0.5)
+        now = snapshot()
+        if now == before:
+            continue
+        changed = sorted(p.relative_to(ROOT).as_posix()
+                         for p in set(now) | set(before) if now.get(p) != before.get(p))
+        before = now
+        if "build.py" in changed:
+            # SITE などの設定を読み直すため、このスクリプトごと起動し直す
+            print("build.py が変わったので再起動します")
+            os.execv(sys.executable, [sys.executable, *sys.argv])
+        print(f"変更: {', '.join(changed)}")
+        try:
+            build()
+        except Exception as e:  # 書きかけのファイルなどで失敗しても見張りは続ける
+            print(f"ビルドに失敗しました: {e}")
+
+
 if __name__ == "__main__":
+    sys.stdout.reconfigure(line_buffering=True)  # ログをすぐ表示する
     build()
     if "--serve" in sys.argv:
         import functools
         import http.server
-        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
-        print("http://localhost:8000 で表示中（Ctrl+C で終了）")
+        import threading
+        threading.Thread(target=watch, daemon=True).start()
+        class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
+            def end_headers(self):
+                # 毎回サーバーに確認させ、ブラウザのキャッシュで古い表示が残らないようにする
+                self.send_header("Cache-Control", "no-cache")
+                super().end_headers()
+
+        handler = functools.partial(NoCacheHandler, directory=str(OUT))
+        print("http://localhost:8000 で表示中。保存すると自動でビルドし直します（Ctrl+C で終了）")
         http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler).serve_forever()
