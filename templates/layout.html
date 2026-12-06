@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title</title>
+  <meta name="description" content="$description">
+  <link rel="stylesheet" href="${root}static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="${root}index.html">$site_name</a>
+    <nav>
+      <a href="${root}index.html" $nav_home>プロフィール</a>
+      <a href="${root}blog/index.html" $nav_blog>ブログ</a>
+    </nav>
+  </header>
+  <main>
+$body
+  </main>
+  <footer class="site-footer">© $year $site_name</footer>
+</body>
+</html>
