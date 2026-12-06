@@ -8,6 +8,10 @@
   --code-bg: #eeebe4;
   --serif: "YuMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* 1行の字数：最大40字。画面が狭いときは画面幅に合わせて縮む */
+  --chars: 40;
+  --tracking: 0.06em;
+  --gutter: 1.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,15 +31,16 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0 auto;
-  max-width: 38rem;
-  padding: 0 1.75rem;
+  /* 全角1字の幅 = 1em + 字間。左右の余白を足して本文がちょうど40字になる幅 */
+  max-width: calc(var(--chars) * (1em + var(--tracking)) + 2 * var(--gutter) + 1px);
+  padding: 0 var(--gutter);
   background: var(--bg);
   color: var(--text);
   font-family: var(--serif);
   font-size: 1.0625rem;
   font-weight: 500;
   line-height: 2.1;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking);
   font-kerning: normal;
   -webkit-font-smoothing: antialiased;
 }
@@ -181,7 +186,8 @@ img { max-width: 100%; height: auto; }
 .post-desc { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.8; }
 
 @media (max-width: 520px) {
-  body { font-size: 1rem; padding: 0 1.25rem; }
+  :root { --gutter: 1.25rem; }
+  body { font-size: 1rem; }
   .post-list li { grid-template-columns: 1fr; gap: 0; }
 }
 
